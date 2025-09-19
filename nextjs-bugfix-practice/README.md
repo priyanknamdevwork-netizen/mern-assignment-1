@@ -63,3 +63,26 @@ Create a new branch named `fix-yourname` with your solutions and push it to the 
 - `/server/db` - Database configuration and queries
 
 Good luck!
+
+Summary of Fixes Made
+Frontend (src/app/page.tsx)
+
+Issue1 (State update bug): Replaced setUsers(users.push(newUser)) with immutable update setUsers([...users, newUser]).
+
+Issue5 (Unreliable fetching): Cleaned up useEffect to properly handle component unmounts.
+
+Issue8 (Form behavior): Fixed form submission to reset input fields and reliably update UI.
+
+Backend (server/index.js)
+
+Issue2 (Wrong query result): Corrected /api/users endpoint to use await pool.query(...) and return result.rows.
+
+Issue3 (Insert failure): Fixed SQL insert query from INSERT INTO user → INSERT INTO users.
+
+Issue6 (Hanging requests): Added async/await with proper error handling in API routes.
+
+Database (server/db.js)
+
+Issue4 (Connection issues): Updated pool config to allow SSL fallback (ssl: { rejectUnauthorized: false }).
+
+Issue7 (Resource usage): Limited connection pool size with max: 10 instead of 100.

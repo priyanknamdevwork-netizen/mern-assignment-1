@@ -11,25 +11,36 @@ app.use(express.json());
 // Initialize database
 initDB();
 
-// BUG: Issue2 - Something's wrong with the query result
-app.get('/api/users', (req, res) => {
-  const query = pool.query('SELECT * FROM users ORDER BY id DESC');
-  res.json(query);
+app.get('/api/users', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM users ORDER BY id DESC');
+    res.json(result.rows);
+  } catch (error) {
+    console.error('Error fetching users:', error);
+    res.status(500).json({ error: 'Failed to fetch users' });
+  }
 });
 
-// BUG: Issue6 - Long-running operations can hang
 app.post('/api/users', async (req, res) => {
   const { name, email } = req.body;
+
+  if (!name || !email) {
+    return res.status(400).json({ error: 'Name and email are required' });
+  }
+
   try {
-    // BUG: Issue3 - DB operation fails under certain conditions
     const result = await pool.query(
-      'INSERT INTO user (name, email) VALUES ($1, $2) RETURNING *',
+      'INSERT INTO users (name, email) VALUES ($1, $2) RETURNING *',
       [name, email]
     );
     res.json(result.rows[0]);
   } catch (error) {
-    // Missing proper error handling for unique constraint violation
-    res.status(500).json({ error: 'Server error' });
+    if (error.code === '23505') { // unique_violation
+      res.status(409).json({ error: 'Email already exists' });
+    } else {
+      console.error('Error inserting user:', error);
+      res.status(500).json({ error: 'Server error' });
+    }
   }
 });
 

@@ -8,20 +8,25 @@ export default function Home() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
-  const fetchUsers = async () => {
-    const response = await fetch('http://localhost:3001/api/users');
-    const data = await response.json();
-    setUsers(data);
+  const fetchUsers = async (signal) => {
+    try {
+      const response = await fetch('http://localhost:3001/api/users', { signal });
+      if (!response.ok) throw new Error('Failed to fetch');
+      const data = await response.json();
+      setUsers(data);
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        console.error('Fetch error:', error);
+      }
+    }
   };
 
-  // BUG: Issue5 - Data fetching can be unreliable
   useEffect(() => {
-    let ignore = false;
-    fetchUsers();
-    return () => { ignore = true };
+    const controller = new AbortController();
+    fetchUsers(controller.signal);
+    return () => controller.abort();
   }, []);
 
-  // BUG: Issue8 - Form submissions can cause unexpected behavior
   const handleSubmit = async (e) => {
     e.preventDefault();
     const response = await fetch('http://localhost:3001/api/users', {
@@ -34,8 +39,7 @@ export default function Home() {
 
     if (response.ok) {
       const newUser = await response.json();
-      // BUG: Issue1 - State management issue
-      setUsers(users.push(newUser));
+      setUsers((prev) => [...prev, newUser]);
       setName('');
       setEmail('');
     }
