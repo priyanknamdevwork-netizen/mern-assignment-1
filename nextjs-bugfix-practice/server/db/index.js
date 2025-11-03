@@ -1,31 +1,23 @@
-const { Pool } = require('pg');
-require('dotenv').config();
+const { Pool } = require("pg");
 
-// BUG: Issue7 - Resource usage grows over time
-const MAX_CONNECTIONS = 100;
-
-// BUG: Issue4 - Connection issues might occur in production
 const pool = new Pool({
   connectionString: process.env.PGURL,
-  ssl: true
+  ssl: false, // disable SSL locally
 });
 
-const initDB = async () => {
+async function initDB() {
   try {
     await pool.query(`
       CREATE TABLE IF NOT EXISTS users (
         id SERIAL PRIMARY KEY,
         name TEXT NOT NULL,
         email TEXT UNIQUE NOT NULL
-      )
+      );
     `);
-    console.log('Database initialized successfully');
-  } catch (error) {
-    console.error('Error initializing database:', error);
+    console.log("✅ Database initialized");
+  } catch (err) {
+    console.error("❌ Error initializing database:", err);
   }
-};
+}
 
-module.exports = {
-  pool,
-  initDB
-};
+module.exports = { pool, initDB };
