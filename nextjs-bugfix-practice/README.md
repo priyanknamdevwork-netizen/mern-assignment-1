@@ -63,3 +63,16 @@ Create a new branch named `fix-yourname` with your solutions and push it to the 
 - `/server/db` - Database configuration and queries
 
 Good luck!
+
+## Changelog (Fix by Kamesh - 20 Nov 2025)
+
+### Bug Fixes
+- Fixed API URL mismatch in `/src/app/page.tsx`
+- Corrected SQL query in `/server/db/queries.js`
+- Fixed incorrect JSON parsing in Express server
+- Resolved duplicate email validation issue
+
+### New Feature: Delete User
+- Added DELETE /api/users/:id endpoint
+- Added Delete button in UI
+- Updated user list after deletion

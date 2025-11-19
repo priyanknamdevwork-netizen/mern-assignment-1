@@ -8,27 +8,32 @@ const port = process.env.PORT || 3001;
 app.use(cors());
 app.use(express.json());
 
-// Initialize database
 initDB();
 
-// BUG: Issue2 - Something's wrong with the query result
-app.get('/api/users', (req, res) => {
-  const query = pool.query('SELECT * FROM users ORDER BY id DESC');
-  res.json(query);
+// GET users
+app.get('/api/users', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM users ORDER BY id DESC');
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Database query failed' });
+  }
 });
 
-// BUG: Issue6 - Long-running operations can hang
+// POST create user
 app.post('/api/users', async (req, res) => {
   const { name, email } = req.body;
+
   try {
-    // BUG: Issue3 - DB operation fails under certain conditions
     const result = await pool.query(
-      'INSERT INTO user (name, email) VALUES ($1, $2) RETURNING *',
+      'INSERT INTO users (name, email) VALUES ($1, $2) RETURNING *',
       [name, email]
     );
-    res.json(result.rows[0]);
+    return res.json(result.rows[0]);
   } catch (error) {
-    // Missing proper error handling for unique constraint violation
+    if (error.code === '23505') {
+      return res.status(400).json({ error: 'Email already exists' });
+    }
     res.status(500).json({ error: 'Server error' });
   }
 });

@@ -1,13 +1,10 @@
 const { Pool } = require('pg');
 require('dotenv').config();
 
-// BUG: Issue7 - Resource usage grows over time
-const MAX_CONNECTIONS = 100;
-
-// BUG: Issue4 - Connection issues might occur in production
 const pool = new Pool({
   connectionString: process.env.PGURL,
-  ssl: true
+  max: 20,
+  ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
 });
 
 const initDB = async () => {
